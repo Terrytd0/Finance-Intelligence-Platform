@@ -9,13 +9,21 @@
 
 ## Executive Summary
 
-**Client:** Horizon Capital Partners
+**Simulated client:** Horizon Capital Partners
+
+This is a self-directed practice project, not a paid or contracted
+engagement. "Horizon Capital Partners" is a fictional client persona used
+throughout this repo (sample data, docs, ADRs) to give the build a realistic
+business brief, stakeholder problem, and success criteria to design
+against — the constraints a real engagement would impose, without a real
+client behind them.
 
 The Finance Intelligence Platform is an AI-assisted system that automates the
-ingestion, validation, analysis, and reporting of financial data. It is being
-built for Horizon Capital Partners to cut daily analyst workload from hours to
-minutes while preserving the accuracy and auditability required in a finance
-context.
+ingestion, validation, analysis, and reporting of financial data, designed
+against that brief to cut daily analyst workload from hours to minutes while
+preserving the accuracy and auditability required in a finance context. See
+[`docs/Case-Study+Technical-Architecture/`](docs/Case-Study+Technical-Architecture/)
+for the full case study and technical architecture write-ups.
 
 ## Requirements
 
@@ -59,8 +67,8 @@ Analysts currently spend 2–3 hours a day on manual, repetitive work:
 - Writing executive summaries
 - Distributing reports to stakeholders
 
-Horizon Capital Partners wants this workload reduced to under 15 minutes per
-day without sacrificing accuracy or the ability to audit how a number or
+The simulated brief calls for this workload to be reduced to under 15 minutes
+per day without sacrificing accuracy or the ability to audit how a number or
 conclusion was produced.
 
 ## Success Criteria
@@ -204,8 +212,11 @@ Finance-Intelligence-Platform/
 │
 ├── docs/
 │   ├── Case-Study+Technical-Architecture/
-│   │   ├── Finance-Intelligence-Platform-Case-Study.pdf
-│   │   └── Finance-Intelligence-Platform-Technical-Architecture.pdf
+│   │   ├── README.md
+│   │   ├── case-study.html / case-study.md / Finance-Intelligence-Platform-Case-Study.pdf
+│   │   ├── technical-architecture.html / technical-architecture.md / Finance-Intelligence-Platform-Technical-Architecture.pdf
+│   │   ├── styles.css
+│   │   └── assets/
 │   ├── architecture.md
 │   ├── assumptions_and_open_questions.md
 │   ├── automated-test-coverage.md

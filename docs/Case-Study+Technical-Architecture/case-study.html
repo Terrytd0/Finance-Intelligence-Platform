@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Finance Intelligence Platform — Case Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="doc">
+
+  <div class="cover-block">
+    <p class="cover-kicker">Case Study</p>
+    <h1 class="cover-title">Finance Intelligence Platform</h1>
+    <p class="cover-subtitle">Automating financial reporting — from raw spreadsheet to AI-reviewed, stakeholder-ready report, with a full audit trail at every step.</p>
+
+    <div class="cover-disclosure">
+      <strong>Self-directed practice project.</strong> This was not a paid or contracted engagement. "Horizon Capital Partners" is a fictional client persona I wrote for myself — a business brief with a real problem, real success criteria, and real constraints — so I could practice the full arc of a consulting-style build instead of a toy demo. Every technical claim below is verified directly against the actual codebase, test suite, and screenshots linked under <a href="#resources">Resources</a>.
+    </div>
+
+    <div class="badge-row">
+      <span class="badge">FastAPI</span>
+      <span class="badge">OpenAI</span>
+      <span class="badge">n8n Workflow</span>
+      <span class="badge">Airtable</span>
+      <span class="badge alt2">65 Tests Passing</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <p class="section-num">1 · The Problem</p>
+    <h2 class="section-title">A brief, written to feel like a real engagement</h2>
+    <p>The simulated brief: analysts at a small investment firm spend 2–3 hours a day on manual, repetitive financial reporting, with no reliable way to trace a headline number back to the transactions behind it.</p>
+    <ul>
+      <li>Cleaning and reconciling spreadsheets by hand</li>
+      <li>Calculating KPIs manually, client by client</li>
+      <li>Spotting anomalies by eye, easy to miss under time pressure</li>
+      <li>Writing executive summaries from scratch each cycle</li>
+      <li>Distributing reports to stakeholders manually</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <p class="section-num">2 · Objectives</p>
+    <h2 class="section-title">Cut the workload without cutting the audit trail</h2>
+    <p>Reduce the daily workload to under 15 minutes without sacrificing accuracy or auditability. The platform had to deliver, end-to-end:</p>
+    <div class="col-2">
+      <ul>
+        <li><strong>Upload-triggered ingestion</strong> — no manual pipeline kick-off</li>
+        <li><strong>Validation</strong> that catches data issues before they reach a report</li>
+        <li><strong>KPI calculation</strong> consistent with existing analyst methodology</li>
+        <li><strong>Anomaly detection</strong> matching what a careful analyst would catch</li>
+      </ul>
+      <ul>
+        <li><strong>Decision-ready</strong> executive summaries, not raw data dumps</li>
+        <li><strong>Automatic notification</strong> and a full audit trail for every figure</li>
+      </ul>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-tile">
+        <p class="stat-number">2–3 hrs</p>
+        <p class="stat-caption">manual work replaced, per analyst per day</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-number">8</p>
+        <p class="stat-caption">end-to-end success criteria defined upfront</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-number">1</p>
+        <p class="stat-caption">automated pipeline spanning 5 stages</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-number">100%</p>
+        <p class="stat-caption">of figures traceable through the audit trail</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-num">3 · Solution</p>
+    <h2 class="section-title">One pipeline that mirrors the analyst it replaces</h2>
+    <p>A single automated pipeline that mirrors the analyst workflow it replaces, so behavior stays explainable and every stage is independently reviewable — a human can verify or override any step without re-deriving the whole pipeline.</p>
+    <div class="pipeline">
+      <div class="pipeline-stage tint-blue"><p class="stage-name">Ingest &amp; Validate</p><p class="stage-sub">CSV / Excel</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-gray"><p class="stage-name">KPI Engine</p><p class="stage-sub">deterministic</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-purple"><p class="stage-name">AI Analysis</p><p class="stage-sub">OpenAI</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-green"><p class="stage-name">API Response</p><p class="stage-sub">FastAPI</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-orange"><p class="stage-name">Route &amp; Notify</p><p class="stage-sub">n8n</p></div>
+    </div>
+    <p class="pipeline-caption">Every uploaded file passes through all five stages before a report reaches a stakeholder — no step is skipped, and every step is logged.</p>
+  </section>
+
+  <section class="section">
+    <p class="section-num">4 · Technologies Used</p>
+    <h2 class="section-title">Stack</h2>
+    <div class="tech-grid">
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>FastAPI</strong><span>HTTP entry point &amp; error handling</span></div></div>
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>OpenAI</strong><span>gpt-4o-mini · anomaly &amp; summary generation</span></div></div>
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>openpyxl</strong><span>Real-world .xlsx parsing</span></div></div>
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>n8n</strong><span>Visual workflow orchestration</span></div></div>
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>Airtable</strong><span>Report archive &amp; audit trail</span></div></div>
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>Slack / Email</strong><span>Severity-routed notifications</span></div></div>
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>Python 3.11</strong><span>Core language, typed throughout</span></div></div>
+      <div class="tech-item"><span class="tech-dot"></span><div><strong>pytest</strong><span>65-test automated suite</span></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-num">5 · Challenges Solved</p>
+    <h2 class="section-title">Where the real edges were</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h4>Messy real-world spreadsheets</h4>
+        <p>Merged cells, hidden sheets, and mixed date formats broke naive parsing. Solved with an <code>openpyxl</code>-based reader that resolves merges and skips non-visible sheets automatically.</p>
+      </div>
+      <div class="card">
+        <h4>LLM hallucination risk</h4>
+        <p>Financial figures can't be left to a model's arithmetic. All KPIs are computed deterministically in Python first; the AI is instructed to narrate the given numbers, never invent or recompute them.</p>
+      </div>
+      <div class="card">
+        <h4>Flaky third-party AI calls</h4>
+        <p>Timeouts and rate limits are inevitable at scale. Transient failures retry with exponential backoff; non-retryable errors (bad request, auth) fail immediately instead of wasting time.</p>
+      </div>
+      <div class="card">
+        <h4>Alert fatigue</h4>
+        <p>Every report notifying every channel would drown out what matters. Severity-based n8n routing (low/medium/high/critical) sends each finding only to the audience and channel it warrants.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-num">6 · Architecture</p>
+    <h2 class="section-title">One API, orchestrated downstream by n8n</h2>
+    <p>One FastAPI service exposes the pipeline over HTTP (<code>POST /analyze</code>). n8n orchestrates everything downstream of a response: a <code>Switch</code> node routes each report by severity to Airtable (archive + audit trail) and Slack/Email, while a dedicated failure branch records processing errors instead of dropping them silently.</p>
+    <figure>
+      <img src="assets/n8n-workflow.png" alt="The imported n8n workflow graph">
+      <figcaption style="font-size:11.8px;color:var(--muted);font-style:italic;margin-top:6px;">The imported n8n workflow: Webhook → HTTP Request → Switch → per-severity Airtable and Slack/Email nodes, plus a dedicated failure branch.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section">
+    <p class="section-num">7 · AI Workflow</p>
+    <h2 class="section-title">Guardrails around the one non-deterministic step</h2>
+    <div class="pipeline">
+      <div class="pipeline-stage tint-gray"><p class="stage-name">KPI Snapshot</p><p class="stage-sub">deterministic</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-purple"><p class="stage-name">Prompt Builder</p><p class="stage-sub">capped at 200 rows</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-purple"><p class="stage-name">OpenAI</p><p class="stage-sub">gpt-4o-mini</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-green"><p class="stage-name">Schema Validation</p><p class="stage-sub">anomaly_detector.py</p></div>
+      <span class="pipeline-arrow">→</span>
+      <div class="pipeline-stage tint-blue"><p class="stage-name">Anomaly Report</p><p class="stage-sub">typed, structured</p></div>
+    </div>
+    <p class="pipeline-caption" style="margin-top:14px;"><strong>Guardrails:</strong> the model is told never to invent or recompute figures; its response must match a strict JSON schema (severity, title, description, evidence, recommendation); malformed or incomplete responses are rejected outright — no silent partial reports ever reach a stakeholder.</p>
+  </section>
+
+  <section class="section">
+    <p class="section-num">8 · Testing</p>
+    <h2 class="section-title">65 tests, zero network calls</h2>
+    <p>The automated suite exercises every module end to end — ingestion, KPI calculation, prompt building, AI response validation, retry logic, and the API itself — with no test making a real network call; all LLM calls are faked or mocked.</p>
+    <table>
+      <thead><tr><th>Area</th><th>What's verified</th><th>Tests</th></tr></thead>
+      <tbody>
+        <tr><td>Ingestion</td><td>CSV/XLSX parsing, validation, cleaning, deduplication, merged cells &amp; hidden sheets</td><td>9</td></tr>
+        <tr><td>KPI Engine</td><td>Totals, per-client/category grouping, monthly totals, largest transactions</td><td>6</td></tr>
+        <tr><td>Prompt Builder</td><td>Section structure, schema documentation, truncation, currency formatting</td><td>12</td></tr>
+        <tr><td>Anomaly Detector</td><td>Response parsing/validation, malformed JSON, severity normalization</td><td>18</td></tr>
+        <tr><td>OpenAI Client</td><td>Retry/backoff, exhausted retries, non-retryable errors, exception hierarchy</td><td>11</td></tr>
+        <tr><td>API</td><td>Every endpoint and every error-to-status-code mapping</td><td>9</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.6px;">Complemented by 10 manual end-to-end scenarios verified through the FastAPI Swagger UI and the live n8n workflow (upload, validation failures, OpenAI timeout retries, the health endpoint).</p>
+  </section>
+
+  <section class="section">
+    <p class="section-num">9 · Results</p>
+    <h2 class="section-title">What's verified vs. what's still a target</h2>
+    <div class="stat-row">
+      <div class="stat-tile">
+        <p class="stat-number">65 / 65</p>
+        <p class="stat-caption">automated tests passing, zero network calls</p>
+        <span class="stat-flag verified">VERIFIED</span>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-number">4 tiers</p>
+        <p class="stat-caption">severity levels auto-routed to the right channel</p>
+        <span class="stat-flag verified">VERIFIED</span>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-number">0</p>
+        <p class="stat-caption">raw tracebacks ever exposed to a caller</p>
+        <span class="stat-flag verified">VERIFIED</span>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-number">&lt;15 min</p>
+        <p class="stat-caption">daily workload, down from 2–3 hours</p>
+        <span class="stat-flag target">TARGET</span>
+      </div>
+    </div>
+    <p style="font-size:12.6px;font-style:italic;">The &lt;15-minute workload target is the platform's design goal — there's no live production volume to measure it against, since this is a practice build rather than a deployed system. Every other figure above is verified directly against the current codebase and test suite.</p>
+  </section>
+
+  <section class="section">
+    <p class="section-num">10 · Screenshots</p>
+    <h2 class="section-title">Evidence, not mockups</h2>
+    <div class="shot-grid">
+      <figure><img src="assets/Health-Check.png" alt="Health check endpoint"><figcaption><strong>Health check</strong> — GET /health liveness probe</figcaption></figure>
+      <figure><img src="assets/Anomaly-Report-Swagger-Output.png" alt="Anomaly report Swagger response"><figcaption><strong>Anomaly report</strong> — POST /analyze response via Swagger</figcaption></figure>
+      <figure><img src="assets/Analysis-Report-Table.png" alt="Airtable report archive"><figcaption><strong>Report archive</strong> — Airtable analysis report table</figcaption></figure>
+      <figure><img src="assets/Automated-Slack-Alert.png" alt="Slack alert"><figcaption><strong>Slack alert</strong> — severity-routed stakeholder notification</figcaption></figure>
+      <figure><img src="assets/Retry-Handling.png" alt="Retry handling log"><figcaption><strong>Retry handling</strong> — OpenAI transient failure recovering with backoff</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-num">11 · Key Takeaways</p>
+    <h2 class="section-title">What this build was really practicing</h2>
+    <div class="takeaway-grid">
+      <div class="takeaway"><span class="num">1</span><p>Splitting deterministic math from AI narration keeps every figure in the report auditable back to its source transaction.</p></div>
+      <div class="takeaway"><span class="num">2</span><p>Guardrail prompting plus strict schema validation contain hallucination risk at a single, narrow boundary.</p></div>
+      <div class="takeaway"><span class="num">3</span><p>Severity-based orchestration turns one generated report into the right action for the right audience, automatically.</p></div>
+      <div class="takeaway"><span class="num">4</span><p>A fully mocked test suite proves pipeline logic correct without depending on a live, billed LLM connection.</p></div>
+      <div class="takeaway"><span class="num">5</span><p>Documenting what's built versus proposed keeps the write-up honest as the platform matures.</p></div>
+      <div class="takeaway"><span class="num">6</span><p>The architecture extends toward RBAC, batch processing, and horizontal scaling without requiring a rewrite.</p></div>
+    </div>
+  </section>
+
+  <div class="resources" id="resources">
+    <p class="resources-title">Resources</p>
+    <p class="resources-sub">Want to verify or explore this further? Here you go.</p>
+    <ul class="resource-list">
+      <li>
+        <span class="r-label"><strong>GitHub repository</strong><small>Full source, commit history, 65 passing tests</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform" target="_blank" rel="noopener">github.com/Terrytd0/Finance-Intelligence-Platform</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>README</strong><small>Setup, architecture overview, full feature list</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform/blob/main/README.md" target="_blank" rel="noopener">README.md</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>Video walkthrough</strong><small>Live demo of the pipeline end to end</small></span>
+        <a href="https://drive.google.com/file/d/1UpfjaNU0RA04sAGkG8iZx2dRtsSEJ5Tg/view?usp=sharing" target="_blank" rel="noopener">Watch on Google Drive</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>n8n workflow file</strong><small>The importable orchestration workflow</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform/blob/main/n8n/Finance-Intelligence-Pipeline.json" target="_blank" rel="noopener">n8n/Finance-Intelligence-Pipeline.json</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>Technical Architecture</strong><small>The companion document to this case study</small></span>
+        <a href="technical-architecture.html">technical-architecture.pdf</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>Full docs folder</strong><small>Architecture, ADRs, scalability &amp; RBAC design notes</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform/tree/main/docs" target="_blank" rel="noopener">docs/</a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="doc-footer">
+    <span>Finance Intelligence Platform · Case Study</span>
+    <span>Self-directed portfolio project</span>
+  </div>
+
+</div>
+</body>
+</html>

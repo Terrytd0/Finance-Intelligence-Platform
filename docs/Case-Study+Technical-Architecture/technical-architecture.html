@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Finance Intelligence Platform — Technical Architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="doc">
+
+  <div class="cover-block">
+    <p class="cover-kicker">Technical Architecture Document</p>
+    <h1 class="cover-title">Finance Intelligence Platform<br>Technical Architecture</h1>
+    <p class="cover-subtitle">An AI-assisted platform that automates the ingestion, validation, analysis, and reporting of financial data — built as a self-directed practice project against a simulated client brief.</p>
+
+    <div class="meta-table">
+      <span class="meta-label">Simulated Client</span><span class="meta-value">"Horizon Capital Partners" — a fictional persona used to give this build a realistic business brief. Not a real company or a paid engagement.</span>
+      <span class="meta-label">Document</span><span class="meta-value">Technical Architecture Reference</span>
+      <span class="meta-label">Primary Source</span><span class="meta-value"><code>docs/architecture.md</code></span>
+      <span class="meta-label">Prepared</span><span class="meta-value">2026</span>
+      <span class="meta-label">Test Suite</span><span class="meta-value">65 automated tests passing (<code>pytest</code>)</span>
+    </div>
+
+    <div class="badge-row">
+      <span class="badge">Python 3.11</span>
+      <span class="badge">FastAPI</span>
+      <span class="badge alt2">OpenAI LLM</span>
+      <span class="badge">n8n Workflow</span>
+      <span class="badge">Airtable</span>
+      <span class="badge alt2">65 Tests Passing</span>
+    </div>
+
+    <div class="callout">
+      <strong>How to read this document:</strong> every capability described here is marked either <em>Implemented</em>, <em>Partially implemented</em>, or <em>Design only</em>. Proposed/future architecture is never presented as already built — see Section 2 for the authoritative status of each stage.
+    </div>
+  </div>
+
+  <section class="section">
+    <p class="section-num">Section 1</p>
+    <h2 class="section-title">System Architecture</h2>
+    <p>The Finance Intelligence Platform automates the financial reporting workflow described in the brief: it ingests spreadsheet data, validates and cleans it, calculates key financial metrics, uses AI to generate executive insights and flag anomalies, then stores the results and distributes reports while maintaining an audit trail.</p>
+    <p>The system is a single linear pipeline fronted by one HTTP API (FastAPI) and orchestrated end-to-end by one workflow tool (n8n). Each stage is independently testable and reviewable, so a human can verify or override any step without re-deriving the whole pipeline.</p>
+
+    <h3>Pipeline Overview</h3>
+    <div class="flow-block tint-blue">
+      <div class="flow-block-head"><strong>CSV / Excel Upload → Validation &amp; Cleaning</strong><span>src/ingestion/</span></div>
+      <ul>
+        <li>Verify required columns, check data types, detect missing values</li>
+        <li>Reject malformed rows; normalize dates &amp; currencies; trim whitespace</li>
+        <li>Drop duplicate transaction IDs (first occurrence kept)</li>
+      </ul>
+    </div>
+    <p class="flow-arrow-down">▼</p>
+    <div class="flow-block tint-gray">
+      <div class="flow-block-head"><strong>KPI Engine — deterministic, no AI</strong><span>src/analytics/kpi_engine.py</span></div>
+      <ul>
+        <li>Total revenue / total expenses / net profit</li>
+        <li>Revenue by client, expenses by category, monthly totals</li>
+        <li>Largest transactions (ranked by absolute amount)</li>
+      </ul>
+    </div>
+    <p class="flow-arrow-down">▼</p>
+    <div class="flow-block tint-purple">
+      <div class="flow-block-head"><strong>AI Analysis — LLM-based</strong><span>src/ai/</span></div>
+      <ul>
+        <li>Prompt builder formats KPIs + full transaction ledger</li>
+        <li>OpenAI identifies anomalies, concentration risk, unusual patterns</li>
+        <li>Response parsed &amp; schema-validated into a structured Anomaly Report</li>
+      </ul>
+    </div>
+    <p class="flow-arrow-down">▼</p>
+    <div class="flow-block tint-green">
+      <div class="flow-block-head"><strong>Production API (FastAPI)</strong><span>src/api/main.py</span></div>
+      <ul>
+        <li><code>POST /analyze</code> runs the full chain and returns the Anomaly Report as JSON</li>
+        <li><code>GET /health</code> liveness check</li>
+      </ul>
+    </div>
+    <p class="flow-arrow-down">▼</p>
+    <div class="flow-block tint-orange">
+      <div class="flow-block-head"><strong>Workflow Orchestration (n8n)</strong><span>n8n/Finance-Intelligence-Pipeline.json</span></div>
+      <ul>
+        <li>Webhook → HTTP Request calls the FastAPI <code>/analyze</code> endpoint</li>
+        <li>Switch node routes on returned anomaly severity (low / medium / high / critical)</li>
+      </ul>
+    </div>
+    <p class="flow-arrow-down">▼</p>
+    <div class="flow-pair">
+      <div class="flow-block tint-blue">
+        <div class="flow-block-head"><strong>Data Storage — Airtable</strong></div>
+        <ul><li>Archive Report (per severity)</li><li>Update Audit Trail</li></ul>
+      </div>
+      <div class="flow-block tint-gray">
+        <div class="flow-block-head"><strong>Notifications — Slack / Email</strong></div>
+        <ul><li>Severity-routed stakeholder alerts</li></ul>
+      </div>
+    </div>
+    <p style="font-size:11.8px;font-style:italic;color:var(--muted);margin-top:8px;">Not shown: a human approval gate before distribution, role-based access control, and batch processing — none of these exist yet (see Section 2).</p>
+
+    <h3>Workflow Implementation (n8n)</h3>
+    <p>The diagram above is implemented concretely as an importable n8n workflow. The screenshot below is the actual workflow graph: a <code>Webhook</code> trigger calls the FastAPI backend, a <code>Switch</code> node branches on severity, and each branch writes to Airtable and/or notifies Slack/Email; a separate failure branch archives and audits processing errors instead of silently dropping them.</p>
+    <figure>
+      <img src="assets/n8n-workflow.png" alt="Imported n8n workflow graph">
+      <figcaption style="font-size:11.6px;color:var(--muted);font-style:italic;margin-top:6px;">Fig. 1 — Imported n8n workflow (n8n/Finance-Intelligence-Pipeline.json), as rendered in the n8n editor.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section">
+    <p class="section-num">Section 2</p>
+    <h2 class="section-title">Component Responsibilities</h2>
+    <p>Every stage in the pipeline maps to a concrete module. The table below states, for each stage, exactly what it owns and its current implementation status — distinguishing what is built today from what remains a design proposal.</p>
+    <p style="font-size:12px;"><span class="status-pill done">IMPLEMENTED</span> in production code &nbsp; <span class="status-pill partial">PARTIAL</span> implemented in part &nbsp; <span class="status-pill not-built">DESIGN ONLY</span> not yet built</p>
+    <table>
+      <thead><tr><th>Stage</th><th>Owns</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Ingestion (CSV)</td><td><code>src/ingestion/reader.py</code> — <code>csv.DictReader</code></td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Ingestion (Excel)</td><td><code>src/ingestion/reader.py</code> (openpyxl) — implemented but <code>/analyze</code> only accepts .csv today</td><td><span class="status-pill partial">PARTIAL</span></td></tr>
+        <tr><td>Validation</td><td><code>src/ingestion/validator.py</code> — required fields, date/amount/category format, duplicate transaction ID</td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Cleaning</td><td><code>src/ingestion/cleaner.py</code> — whitespace trim, currency uppercasing</td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Deduplication</td><td><code>src/ingestion/deduplicator.py</code></td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>KPI calculation</td><td><code>src/analytics/kpi_engine.py</code> — deterministic, unit-tested</td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Anomaly detection</td><td><code>src/ai/anomaly_detector.py</code> — LLM-based; no separate statistical rule exists (see callout below)</td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Executive summary generation</td><td><code>src/ai/prompt_builder.py</code> + <code>anomaly_detector.py</code></td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>HTTP API</td><td><code>src/api/main.py</code> — <code>GET /health</code>, <code>POST /analyze</code></td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Structured error handling</td><td><code>src/api/errors.py</code> — no raw tracebacks returned to callers</td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Retries / backoff (OpenAI)</td><td><code>src/ai/openai_client.py</code> — exponential backoff on transient failures</td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Logging</td><td><code>src/logging_config.py</code> — console + rotating file (<code>logs/app.log</code>)</td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Workflow orchestration</td><td><code>n8n/Finance-Intelligence-Pipeline.json</code></td><td><span class="status-pill done">DONE</span></td></tr>
+        <tr><td>Data storage (Airtable)</td><td>Per-severity Archive Report / Update Audit Trail nodes in the n8n workflow</td><td><span class="status-pill done">DONE (n8n)</span></td></tr>
+        <tr><td>Notifications (Slack / Email)</td><td>Per-severity Slack/Email nodes in the n8n workflow</td><td><span class="status-pill done">DONE (n8n)</span></td></tr>
+        <tr><td>Approval workflow before distribution</td><td>Design specified in <code>role-based-access-design.md</code></td><td><span class="status-pill not-built">NOT BUILT</span></td></tr>
+        <tr><td>Role-based access control</td><td>Design specified in <code>role-based-access-design.md</code>; no auth in <code>src/api/</code> today</td><td><span class="status-pill not-built">NOT BUILT</span></td></tr>
+        <tr><td>Batch processing (multi-file uploads)</td><td>Design in <code>batch-processing.md</code>; one file per request today</td><td><span class="status-pill not-built">NOT BUILT</span></td></tr>
+        <tr><td>Enterprise throughput (10k+ records/day)</td><td>Roadmap in <code>scalability-10k-records-per-day.md</code>; not load-tested</td><td><span class="status-pill not-built">NOT BUILT</span></td></tr>
+        <tr><td>Centralized monitoring / observability</td><td>File + console logs exist; no dashboard — see <code>monitoring-metrics.md</code></td><td><span class="status-pill partial">PARTIAL</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <strong>Anomaly detection is entirely LLM-based.</strong> There is no separate deterministic/statistical anomaly rule (e.g. a threshold or rolling-average check) sitting in front of the AI layer today. This is a known, documented trade-off — <code>design_review.md</code> recommends splitting detection into a deterministic check inside the KPI Engine feeding an LLM explanation step, but that recommendation has not been implemented. The KPI Engine itself remains deterministic-math-only; all anomaly judgment currently happens inside the AI layer.
+    </div>
+
+    <h3>Module Ownership Boundaries</h3>
+    <div class="col-2">
+      <ul>
+        <li><code>src/ingestion/</code> — read, validate, clean, dedupe raw uploads</li>
+        <li><code>src/analytics/</code> — all financial calculation; deterministic, no AI</li>
+        <li><code>src/ai/</code> — prompt construction, LLM invocation, response validation; never recalculates a KPI</li>
+      </ul>
+      <ul>
+        <li><code>src/api/</code> — HTTP orchestration only; no business logic of its own</li>
+        <li><code>src/models/</code> — shared <code>Transaction</code> / <code>Client</code> data contracts</li>
+        <li><code>src/config.py</code> / <code>logging_config.py</code> — cross-cutting runtime concerns</li>
+        <li><code>n8n/</code> — orchestration, storage routing, notifications</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-num">Section 3</p>
+    <h2 class="section-title">Data Flow</h2>
+    <p>End-to-end, a single upload moves through the system as follows:</p>
+    <ol>
+      <li>A user uploads a financial CSV to <code>POST /analyze</code> (or triggers the n8n <code>Webhook</code>, which calls the same endpoint).</li>
+      <li>Ingestion reads the file and validation ensures it matches the expected schema (<code>data_schema.md</code>, <code>validation_rules.md</code>).</li>
+      <li>Cleaning and deduplication standardize and prepare the surviving rows.</li>
+      <li>The KPI Engine calculates financial metrics from the validated transactions.</li>
+      <li>The AI layer builds a prompt from those KPIs, sends it to OpenAI, and parses the response into a structured Anomaly Report (executive summary + severity-ranked anomalies).</li>
+      <li>The API returns that report as JSON. When run through n8n, the Switch node routes it by severity to the Airtable archive/audit-trail nodes and the Slack/Email notification nodes; a separate failure branch handles pipeline errors instead of silently dropping them.</li>
+      <li>Every step logs to <code>logs/app.log</code> (API layer) and to the n8n execution history (workflow layer).</li>
+    </ol>
+
+    <h3>Request/Response Shape</h3>
+    <p class="mono" style="display:block;padding:12px 16px;">CSV → FastAPI → Pipeline → KPI Engine → Prompt Builder → OpenAI LLM Client → OpenAI → Anomaly Detector → JSON Response</p>
+
+    <h3>Severity Routing</h3>
+    <p>Once an Anomaly Report is returned, the n8n <code>Switch</code> node inspects the highest severity present and routes to one of four branches — <strong>low</strong>, <strong>medium</strong>, <strong>high</strong>, or <strong>critical</strong> — each with its own Airtable archive node, audit trail update, and (where configured) Slack/Email notification. A separate failure branch (<code>Archive Report: Processing Failures</code>, <code>Update Audit Trail: Fail</code>) handles pipeline errors so they are recorded rather than dropped.</p>
+  </section>
+
+  <section class="section">
+    <p class="section-num">Section 4</p>
+    <h2 class="section-title">Technology Choices</h2>
+    <table>
+      <thead><tr><th>Component</th><th>Technology</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Backend API</td><td>FastAPI</td><td>Typed, fast to develop, built-in OpenAPI docs for the <code>/analyze</code> contract</td></tr>
+        <tr><td>Workflow orchestration</td><td>n8n</td><td>Visual workflows, built-in retries, self-hostable (ADR-001)</td></tr>
+        <tr><td>AI analysis</td><td>OpenAI (<code>gpt-4o-mini</code> default)</td><td>Natural-language summaries and anomaly explanations from structured KPI data</td></tr>
+        <tr><td>Data storage</td><td>Airtable</td><td>Simple relational storage for the MVP; not intended as the long-term store at scale</td></tr>
+        <tr><td>Notifications</td><td>Slack / Email (Gmail)</td><td>Stakeholder communication, routed by anomaly severity</td></tr>
+        <tr><td>Source data</td><td>CSV (live), Excel (library-ready)</td><td>Universal spreadsheet compatibility; <code>.xlsx</code> parsing via <code>openpyxl</code> handles formulas, merged cells, and hidden sheets</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Why n8n (ADR-001)</h3>
+    <p>n8n was selected over hand-rolled Python microservices or a SaaS tool such as Zapier/Make. Rationale: visual workflows are easy to review non-technically, built-in integrations reduce development time, it supports retries/error handling natively, and it is open-source and self-hostable — avoiding vendor lock-in as workflow complexity grows. The accepted trade-off is that very large workflows can become visually unwieldy; this is a documented, known cost, not an oversight.</p>
+
+    <h3>Why OpenAI, and Where It Stops</h3>
+    <p>OpenAI is used specifically for the narrative half of the AI step — turning structured KPI data into a readable executive summary and anomaly explanation. All arithmetic (totals, revenue by client, expense breakdown, monthly totals) is computed deterministically in <code>src/analytics/kpi_engine.py</code> <em>before</em> the model ever sees the data; the prompt explicitly instructs the model never to recompute or invent figures. This keeps the numbers the AI reasons over auditable, even though the anomaly <em>judgment</em> itself is LLM-based (see Section 2's callout).</p>
+
+    <h3>Why Airtable (for now)</h3>
+    <p>Airtable is an intentional MVP-scale choice: fast to stand up, no schema migrations needed to iterate, and sufficient for validated current volume. It is explicitly <strong>not</strong> treated as the long-term store — per-base row caps and API rate limits make it the platform's most direct constraint on reaching enterprise throughput (see Section 7).</p>
+  </section>
+
+  <section class="section">
+    <p class="section-num">Section 5</p>
+    <h2 class="section-title">Error Handling</h2>
+    <h3>API Layer</h3>
+    <p><code>src/api/errors.py</code> catches every failure mode and returns a structured <code>{"error": "&lt;Type&gt;", "message": "&lt;detail&gt;"}</code> response with an appropriate HTTP status code. Unhandled exceptions are logged with their full traceback server-side but never expose that traceback or the original exception text to the caller.</p>
+    <table>
+      <thead><tr><th>Situation</th><th>Exception Raised</th><th>HTTP Status</th></tr></thead>
+      <tbody>
+        <tr><td>Upload isn't <code>.csv</code></td><td><code>InvalidFileError</code></td><td>400</td></tr>
+        <tr><td>Pipeline can't read the file (e.g. bad encoding)</td><td><code>CSVProcessingError</code></td><td>400</td></tr>
+        <tr><td>Every row fails validation</td><td><code>ValidationFailedError</code></td><td>422</td></tr>
+        <tr><td>LLM response isn't valid / schema-matching JSON</td><td><code>AnomalyGenerationError</code></td><td>502</td></tr>
+        <tr><td>OpenAI request fails after retries exhausted</td><td><code>OpenAIServiceError</code></td><td>502</td></tr>
+        <tr><td>OpenAI request times out on every attempt</td><td><code>OpenAITimeoutServiceError</code></td><td>504</td></tr>
+        <tr><td>Missing <code>OPENAI_API_KEY</code></td><td><code>ConfigurationError</code></td><td>500</td></tr>
+        <tr><td>Anything else unhandled</td><td>generic handler</td><td>500</td></tr>
+      </tbody>
+    </table>
+
+    <h3>OpenAI Client Resilience</h3>
+    <p><code>src/ai/openai_client.py</code> retries only genuinely transient failures — connection errors, timeouts, rate limits, and 5xx responses — with exponential backoff (1s, 2s, 4s, ..., scaled by <code>Settings.openai_retry_count</code>). Non-retryable errors (bad request, auth failure, malformed/empty response) raise immediately, since retrying them cannot succeed. All four custom exceptions (<code>OpenAITimeoutError</code>, <code>OpenAIRequestError</code>, <code>OpenAIResponseError</code>, <code>OpenAIConfigurationError</code>) subclass a common <code>OpenAIClientError</code>, so callers can catch one type when only "did the integration fail" matters.</p>
+
+    <h3>Workflow-Level Handling (n8n)</h3>
+    <p>A dedicated failure branch in the n8n workflow archives and audits processing errors (<code>Archive Report: Processing Failures</code>, <code>Update Audit Trail: Fail</code>) rather than dropping them. Notifications are only triggered from the success and failure branches that already ran — there is no separate silent-drop path in the current workflow.</p>
+
+    <div class="callout">
+      <strong>Design principle:</strong> no failure mode in this system returns a raw Python traceback or unredacted exception text to a caller. Every error path is a typed, intentional response.
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-num">Section 6</p>
+    <h2 class="section-title">Testing Approach</h2>
+    <p>The automated suite covers every module in <code>src/</code> end to end — ingestion, KPI calculation, prompt building, AI response parsing, the OpenAI client's retry/backoff behavior, and the FastAPI endpoints — with <strong>no test making a real network call</strong>. LLM calls are faked (a <code>RecordingLLMClient</code> / <code>FakeLLMClient</code>) or mocked (<code>unittest.mock.patch</code> on the OpenAI SDK) throughout.</p>
+    <p class="mono" style="display:block;padding:10px 16px;text-align:center;"><code style="background:none;color:var(--accent-deep);font-weight:700;">python -m pytest -q</code> → <strong>65 passed</strong></p>
+    <table>
+      <thead><tr><th>Test File</th><th>Feature Covered</th><th>Tests</th></tr></thead>
+      <tbody>
+        <tr><td><code>test_ingestion.py</code></td><td>CSV/XLSX reading, validation, cleaning, deduplication, hidden sheets, merged cells</td><td>9</td></tr>
+        <tr><td><code>test_kpi_engine.py</code></td><td>Revenue/expense/net-profit totals, per-client and per-category grouping, monthly totals, largest transactions</td><td>6</td></tr>
+        <tr><td><code>test_prompt_builder.py</code></td><td>Prompt section structure, JSON schema documentation, ledger truncation, currency formatting</td><td>12</td></tr>
+        <tr><td><code>test_anomaly_detector.py</code></td><td>LLM response parsing/validation, malformed JSON handling, severity normalization, timezone-aware timestamps</td><td>18</td></tr>
+        <tr><td><code>test_openai_client.py</code></td><td>Retry/backoff, exhausted retries, non-retryable errors, empty/malformed responses, exception hierarchy</td><td>11</td></tr>
+        <tr><td><code>test_api.py</code></td><td>HTTP endpoints, error-to-status-code mapping, scrubbed 500 responses</td><td>9</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Manual &amp; End-to-End Scenarios</h3>
+    <p>Beyond the automated suite, <code>docs/test-scenarios.md</code> records manual scenarios exercised through the FastAPI Swagger UI and the full imported n8n workflow: CSV upload, XLSX rejection (API currently accepts CSV only), duplicate transactions, missing required values, currency/whitespace normalization, an OpenAI timeout retrying three times before routing to the failure workflow, the health endpoint, and empty/malformed CSV handling. All ten recorded scenarios pass.</p>
+
+    <h3>Testing Principles Applied</h3>
+    <ul>
+      <li><strong>No network calls in the automated suite</strong> — every OpenAI interaction is faked or mocked, so the suite runs deterministically and offline.</li>
+      <li><strong>Behavior over text-pinning</strong> — prompt-builder tests assert on section headings, labels, and counts, not the full rendered prompt string, so cosmetic copy changes don't break tests.</li>
+      <li><strong>Real fixtures for real edge cases</strong> — XLSX tests build actual workbooks in-memory (hidden sheets, merged cells) with <code>openpyxl</code> rather than hand-crafted mocks.</li>
+      <li><strong>Error paths are first-class</strong> — malformed JSON, missing fields, invalid severities, exhausted retries, and unhandled exceptions are all explicitly tested, not just the happy path.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <p class="section-num">Section 7</p>
+    <h2 class="section-title">Scalability Considerations</h2>
+    <p>The current architecture is a single FastAPI instance, a synchronous pipeline, and one n8n workflow processing one file at a time. This is the right foundation to validate correctness first — it has <strong>not</strong> been load-tested against, or proven capable of, an enterprise-scale volume (10,000+ records/day). The recommendations below are a migration path that extends the existing pipeline; none require a rewrite.</p>
+
+    <h3>Current Constraints</h3>
+    <div class="col-2">
+      <ul>
+        <li>Synchronous request handling — <code>/analyze</code> blocks for the full pipeline duration, including the OpenAI round-trip</li>
+        <li>Single upload per request — no batch endpoint; N files require N sequential requests</li>
+        <li>No distributed workers or documented multi-instance deployment</li>
+        <li>Airtable serves as both report store and audit trail, sharing one rate-limit budget for both</li>
+      </ul>
+      <ul>
+        <li>One OpenAI request per upload — no batching across files</li>
+        <li>Entire file held in memory during ingestion — unproven beyond sample-data row counts</li>
+        <li>No caching layer — every upload is fully reprocessed, even if identical to a prior one</li>
+        <li>No concurrency/backpressure handling for simultaneous uploads</li>
+      </ul>
+    </div>
+
+    <h3>Enterprise Scalability Roadmap <span style="font-weight:400;color:var(--muted);font-size:12px;">(proposed — not implemented)</span></h3>
+    <table>
+      <thead><tr><th>Layer</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td>Compute</td><td>Horizontal FastAPI scaling behind a load balancer; convert <code>/analyze</code> to <code>async def</code> and move blocking I/O off the request thread</td></tr>
+        <tr><td>Processing model</td><td>Queue-based architecture (e.g. Celery/RQ or n8n queue mode) decoupling "file received" from "file processed"; dedicated worker pools, with AI workers scaled independently since OpenAI is the slowest step</td></tr>
+        <tr><td>Data storage</td><td>Migrate off Airtable to a transactional store (e.g. PostgreSQL) with real concurrency guarantees and no per-base rate ceiling; add indexing and partitioning by client/date</td></tr>
+        <tr><td>Caching</td><td>Redis (or equivalent) for OpenAI response caching keyed by prompt hash, and KPI result caching for repeated uploads</td></tr>
+        <tr><td>Infrastructure</td><td>Containerization, orchestration (Kubernetes/Docker Swarm), autoscaling, cloud object storage for raw file archival</td></tr>
+        <tr><td>AI cost/latency</td><td>Request queuing for OpenAI calls, response caching, prompt-size minimization beyond the current 200-row ledger cap, token-usage monitoring</td></tr>
+        <tr><td>Observability</td><td>Aggregate metrics (requests/min, queue depth, OpenAI latency, Airtable error rate, throughput vs. the 10k/day target) into a real dashboard, replacing today's per-request log lines</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Framing:</strong> every item above is additive to the existing <code>Read → Validate → Clean → Dedupe → KPI Engine → AI → Store → Notify</code> pipeline. Reaching enterprise-scale throughput means changing <em>how much of the pipeline runs concurrently and where its data lives</em>, not changing what the pipeline does.
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-num">Section 8</p>
+    <h2 class="section-title">Related Documentation</h2>
+    <p>This document summarizes <code>docs/architecture.md</code> for a technical audience. For full detail, see the source documents in the project repository:</p>
+    <table>
+      <thead><tr><th>Document</th><th>Covers</th></tr></thead>
+      <tbody>
+        <tr><td><code>docs/architecture.md</code></td><td>Primary source for this document — full pipeline, component status, data flow, error handling, security</td></tr>
+        <tr><td><code>docs/decisions.md</code></td><td>Architecture Decision Records (ADR-001: n8n as orchestration platform)</td></tr>
+        <tr><td><code>docs/data_schema.md</code> / <code>validation_rules.md</code></td><td>The ingestion contract — column definitions and validation rules</td></tr>
+        <tr><td><code>docs/role-based-access-design.md</code></td><td>RBAC and approval-workflow design (not implemented)</td></tr>
+        <tr><td><code>docs/batch-processing.md</code></td><td>Batch-upload design (not implemented)</td></tr>
+        <tr><td><code>docs/scalability-10k-records-per-day.md</code></td><td>Full scaling roadmap and gap analysis</td></tr>
+        <tr><td><code>docs/performance-optimization.md</code></td><td>Implemented optimizations vs. enterprise-scale recommendations</td></tr>
+        <tr><td><code>docs/monitoring-metrics.md</code></td><td>Current logging vs. proposed centralized observability</td></tr>
+        <tr><td><code>docs/design_review.md</code></td><td>Pre-build architecture review — open risks and recommendations</td></tr>
+        <tr><td><code>docs/automated-test-coverage.md</code> / <code>test-scenarios.md</code></td><td>Per-test breakdown and manual end-to-end scenarios</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11.6px;color:var(--muted);">Generated from <code>docs/architecture.md</code> and the current state of the <code>src/</code>, <code>tests/</code>, and <code>n8n/</code> directories. Where this document and the Markdown source diverge in the future, <code>docs/architecture.md</code> remains authoritative.</p>
+  </section>
+
+  <div class="resources" id="resources">
+    <p class="resources-title">Resources</p>
+    <p class="resources-sub">Want to verify or explore this further? Here you go.</p>
+    <ul class="resource-list">
+      <li>
+        <span class="r-label"><strong>GitHub repository</strong><small>Full source, commit history, 65 passing tests</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform" target="_blank" rel="noopener">github.com/Terrytd0/Finance-Intelligence-Platform</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>README</strong><small>Setup, architecture overview, full feature list</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform/blob/main/README.md" target="_blank" rel="noopener">README.md</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>Video walkthrough</strong><small>Live demo of the pipeline end to end</small></span>
+        <a href="https://drive.google.com/file/d/1UpfjaNU0RA04sAGkG8iZx2dRtsSEJ5Tg/view?usp=sharing" target="_blank" rel="noopener">Watch on Google Drive</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>n8n workflow file</strong><small>The importable orchestration workflow</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform/blob/main/n8n/Finance-Intelligence-Pipeline.json" target="_blank" rel="noopener">n8n/Finance-Intelligence-Pipeline.json</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>Case Study</strong><small>The companion document to this architecture reference</small></span>
+        <a href="case-study.html">case-study.pdf</a>
+      </li>
+      <li>
+        <span class="r-label"><strong>Full docs folder</strong><small>Architecture, ADRs, scalability &amp; RBAC design notes</small></span>
+        <a href="https://github.com/Terrytd0/Finance-Intelligence-Platform/tree/main/docs" target="_blank" rel="noopener">docs/</a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="doc-footer">
+    <span>Finance Intelligence Platform</span>
+    <span>Technical Architecture · Self-directed portfolio project</span>
+  </div>
+
+</div>
+</body>
+</html>
