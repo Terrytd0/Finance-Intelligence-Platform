@@ -19,7 +19,7 @@ Case-Study+Technical-Architecture/
 
 ## What each document is for
 
-- **Case Study** — the business-facing story: the (simulated) problem, the objectives, the solution, and the evidence that it works. Written to read top-to-bottom, not like a documentation index. A **Resources** section at the very bottom links out to the GitHub repo, README, video walkthrough, and full docs folder for anyone who wants to verify or dig deeper.
+- **Case Study** — the business-facing story: the (simulated) problem, the objectives, the solution, and the evidence that it works. Written to read top-to-bottom, not like a documentation index. A **Resources** section at the very bottom links out to the GitHub repo, README, and full docs folder for anyone who wants to verify or dig deeper.
 - **Technical Architecture** — the engineering-facing reference: system architecture, per-component build status (implemented / partial / design-only), data flow, error handling, testing approach, and an honest scalability gap analysis. Marks every proposed-but-not-built capability explicitly rather than implying it already exists.
 
 ## Why "Horizon Capital Partners" appears in both

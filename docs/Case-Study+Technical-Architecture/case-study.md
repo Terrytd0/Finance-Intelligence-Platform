@@ -127,7 +127,6 @@ Want to verify or explore this further? Here you go.
 |---|---|
 | **GitHub repository** — full source, commit history, 65 passing tests | [github.com/Terrytd0/Finance-Intelligence-Platform](https://github.com/Terrytd0/Finance-Intelligence-Platform) |
 | **README** — setup, architecture overview, full feature list | [README.md](https://github.com/Terrytd0/Finance-Intelligence-Platform/blob/main/README.md) |
-| **Video walkthrough** — live demo of the pipeline end to end | [Watch on Google Drive](https://drive.google.com/file/d/1UpfjaNU0RA04sAGkG8iZx2dRtsSEJ5Tg/view?usp=sharing) |
 | **n8n workflow file** — the importable orchestration workflow | [n8n/Finance-Intelligence-Pipeline.json](https://github.com/Terrytd0/Finance-Intelligence-Platform/blob/main/n8n/Finance-Intelligence-Pipeline.json) |
 | **Technical Architecture** — the companion document to this case study | [technical-architecture.md](technical-architecture.md) |
 | **Full docs folder** — architecture, ADRs, scalability & RBAC design notes | [docs/](https://github.com/Terrytd0/Finance-Intelligence-Platform/tree/main/docs) |
